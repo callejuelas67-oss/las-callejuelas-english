@@ -108,7 +108,8 @@ texts:[
 {id:1,title:'The Little Cat',genre:'Cuento',cy:1,theme:'Animales',text:'I have a cat. The cat is red. The cat likes milk.\n\nMy cat sleeps on the bed. I love my cat.',vocab:'bed=🛏️\nred=🔴',q:[{q:'What colour is the cat?',o:['Blue','Red','Green'],a:1},{q:'What does the cat like?',o:['Milk','Fish'],a:0}]},
 {id:2,title:'Healthy Habits',genre:'Informativo',cy:2,theme:'Comida y hábitos saludables',text:'Every morning I eat fruit for breakfast. Fruit is good for my body. I also drink water and play outside.\n\nSleeping ten hours helps me grow strong.',vocab:'outside=🌳\nsleep=😴',q:[{q:'What do I eat in the morning?',o:['Fruit','Pizza','Fish'],a:0},{q:'How many hours should I sleep?',o:['Five','Ten','Two'],a:1}]},
 {id:3,title:'A Day in Seville',genre:'Cuento',cy:3,theme:'Cultura andaluza',text:'Last summer, Lucía visited Seville with her family. They walked along the river and saw the Giralda tower. In the afternoon, they tasted gazpacho because it was very hot.\n\nLucía learned that Andalusia has many beautiful traditions, and she wants to return next year.',vocab:'gazpacho=🍅\nriver=🏞️',q:[{q:'Who visited Seville?',o:['Lucía and her family','A teacher'],a:0},{q:'Why did they taste gazpacho?',o:['It was cold','It was very hot','It was Monday'],a:1},{q:'What does Lucía want to do next year?',o:['Return','Stay home'],a:0}]}]}}
-let FH=null,wt=null,D=null;try{D=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}const EM=(()=>{try{return JSON.parse(document.getElementById('kr-data').textContent)}catch(e){return null}})();D=D||(EM?JSON.parse(JSON.stringify(EM)):null)||seed();const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(FH)wr();autoSnap()};
+let FH=null,wt=null,D=null;try{D=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}const EM=(()=>{try{return JSON.parse((()=>{const j=JSON.parse(document.getElementById('kr-data').textContent);return j.data||j})()
+)}catch(e){return null}})();D=D||(EM?JSON.parse(JSON.stringify(EM)):null)||seed();const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(FH)wr();autoSnap()};
 function ask(msg,cb,kind){const m=$('modal');m.hidden=0;m.innerHTML=`<div class=card style="min-width:280px"><p><b>${esc(msg)}</b></p>${kind=='pin'||kind=='text'?`<input id=mi type=${kind=='pin'?'password':'text'} autocomplete=off>`:''}<p><button class=pri id=mo>OK</button> ${cb?'<button id=mc>Cancelar</button>':''}</p></div>`;const mi=$('mi'),cl=()=>m.hidden=1,ok=()=>{const v=mi?mi.value:true;cl();cb&&cb(v)};mi&&mi.focus();$('mo').onclick=ok;if($('mc'))$('mc').onclick=cl;m.onkeydown=e=>{if(e.key=='Enter')ok();if(e.key=='Escape')cl()}}
 const note=m=>ask(m);let mk=0,gi=0,me='',AS=0;const card=t=>`<div class=card><div style="display:flex;gap:10px;align-items:center"><span style="font-size:42px">${pcOf(t)}</span><div><b>${esc(t.title)}</b> ${U.prog.some(p=>p.t==t.title)?'✅':''}<br><span class=chip>${esc(t.genre)}</span> <span class=chip>${esc(t.theme)}</span></div></div><p><button class=pri onclick="rd(${t.id})">▶ Leer</button></p></div>`;
 function NT(){const q=(a,b,c)=>({q:a,o:b,a:c});return[
@@ -203,7 +204,8 @@ R(`<header><button onclick=login()>⬅</button><b>❓ Tutorial · ¿Qué voy a e
 <div class=card><h3>ℹ️ Créditos</h3><p><b>Karaoke Reader</b> · Autor: <b>Ramón López Rodríguez</b><br>CEIP La Ardila · San Fernando (Cádiz)</p><small>Pictogramas ARASAAC (Gobierno de Aragón), licencia CC BY-NC-SA · arasaac.org. Emojis del sistema. Lecturas originales para uso educativo.</small></div></main>`)}
 function avPick(){const m=$('modal');m.hidden=0;m.innerHTML=`<div class=card style="max-width:400px;text-align:center"><h3>🎨 Elige tu avatar</h3>${AV.map(e=>`<button style="font-size:38px;margin:4px;padding:4px 10px" onclick="U.av='${e}';save();$('modal').hidden=1;home()">${e}</button>`).join('')}<p><button onclick="$('modal').hidden=1">Cerrar</button></p></div>`}
 function inS(id){const s=D.students.find(x=>x.id==id);ask('PIN de '+s.name,p=>{if(p===s.pin){U=s;cy=s.cycle;home()}else note('PIN incorrecto')},'pin')}
-function inT(){ask('PIN profesor/a',p=>{const g=D.groups.find(x=>x.pin&&x.pin===p);if(p===D.pin){U=null;TG=0;GF=0;tab='t';teacher()}else if(g){U=null;TG=g.id;GF=g.id;tab='t';teacher()}else note('PIN incorrecto')},'pin')}
+function inT(){ask('PIN profesor/a',p=>{const g=(D.groups||[]).find(
+x=>x.pin&&x.pin===p);if(p===D.pin){U=null;TG=0;GF=0;tab='t';teacher()}else if(g){U=null;TG=g.id;GF=g.id;tab='t';teacher()}else note('PIN incorrecto')},'pin')}
 /* ---------- ALUMNO ---------- */
 function home(){if(U)lockC();stop();apply();const ar=(U.asg||[]).map(id=>D.texts.find(t=>t.id==id)).filter(Boolean),st=U.prog.reduce((a,p)=>a+p.s,0);
 R(`<header>
@@ -1175,4 +1177,7 @@ function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(ne
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();location.reload()}catch(e){note('Archivo no válido')}};r.readAsText(f)}
 if(!('speechSynthesis' in window))note('Este navegador no tiene voz (speechSynthesis). Usa Chrome, Edge o Firefox con voces inglesas instaladas.');
 login();
-</script></body></html>
+</script>
+<script id="kr-data" type="application/json">PEGA_AQUI_TU_JSON</script>
+</body></html>
+
